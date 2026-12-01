@@ -1,5 +1,6 @@
 """Unit tests for WaveSpeed tools with a mocked SDK client."""
 
+import json
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -174,12 +175,18 @@ def test_run_model_rejects_json_scalar_input() -> None:
 
 def test_dict_outputs_are_rendered_as_urls_or_json() -> None:
     client = make_client(
-        [{"url": VIDEO_URL, "duration": 5}, {"audio": "no url here"}, IMAGE_URL]
+        [
+            {"url": VIDEO_URL},
+            {"url": VIDEO_URL, "duration": 5},
+            {"audio": "no url here"},
+            IMAGE_URL,
+        ]
     )
     tool = WaveSpeedRunModel(api_key=API_KEY, client=client)
     result = tool.invoke({"model": "some/model", "input": {"prompt": "x"}})
     assert result.splitlines() == [
         VIDEO_URL,
+        json.dumps({"url": VIDEO_URL, "duration": 5}),
         '{"audio": "no url here"}',
         IMAGE_URL,
     ]
